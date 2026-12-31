@@ -1,0 +1,227 @@
+/*
+ * G0Dshell — Semantic design tokens.
+ *
+ * All components consume these variables only (never hard-coded colors).
+ * The values in :root mirror the built-in "深空曜石" (tokyo-night) theme so the
+ * very first paint is already correct before JS applies anything (zero flicker).
+ * ThemeRegistry.applyTheme() overwrites these at runtime for external themes.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Surface layering — canvas < surface < elevated */
+  --bg-canvas: #111315;
+  --bg-surface: #181b1e;
+  --bg-elevated: #21262b;
+  --border-subtle: #2a3037;
+
+  /* Text */
+  --text-primary: #edf1f5;
+  --text-muted: #8d98a5;
+
+  /* Status accents */
+  --accent-ok: #4cc38a;
+  --accent-info: #4ec2b0;
+  --accent-warn: #e6b450;
+  --accent-danger: #ef6f7c;
+
+  /* Chart palette */
+  --chart-cpu: #4ec2b0;
+  --chart-mem: #7baaf7;
+  --chart-disk: #e6b450;
+  --chart-net-rx: #67d4c4;
+  --chart-net-tx: #4cc38a;
+
+  /* Typography */
+  --font-ui: "Segoe UI Variable Text", "Microsoft YaHei UI", "PingFang SC",
+    "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+
+  /* Geometry */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--bg-canvas);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+
+  /* Thin, low-contrast scrollbars (Chromium / WebView2) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-subtle) transparent;
+  }
+
+  /* Fallback for engines without scrollbar-color */
+  @supports not (scrollbar-color: auto) {
+    * {
+      scrollbar-width: auto;
+    }
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: var(--border-subtle);
+      border-radius: 4px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: var(--text-muted);
+    }
+    *::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--accent-info);
+    outline-offset: 1px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent-info) 30%, transparent);
+  }
+
+  /* xterm.js DOM renderer: keep native Windows ClearType / subpixel AA crisp. */
+  .xterm,
+  .xterm-rows {
+    -webkit-font-smoothing: auto;
+  }
+
+  /*
+   * Native <dialog> best practices:
+   * - the element stays hidden until showModal() promotes it to the top layer;
+   * - modal dialogs & backdrop must never chain-scroll the app underneath.
+   */
+  dialog {
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg, 16px);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    max-width: 96vw;
+    max-height: 86vh;
+    overflow: hidden;
+  }
+
+  dialog:not([open]) {
+    display: none;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+    margin: auto;
+  }
+
+  dialog::backdrop {
+    background-color: rgba(8, 10, 12, 0.62);
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  /* The dialog body scrolls, never the backdrop/window. */
+  dialog .dialog-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* High-contrast system mode: keep structure, focus and dialogs legible. */
+  @media (forced-colors: active) {
+    :root {
+      color-scheme: light dark;
+    }
+
+    html,
+    body {
+      background-color: Canvas;
+      color: CanvasText;
+    }
+
+    dialog {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+      color: CanvasText;
+    }
+
+    dialog::backdrop {
+      background-color: rgba(0, 0, 0, 0.75);
+      backdrop-filter: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    button,
+    input,
+    select,
+    textarea,
+    [role="button"],
+    [role="region"] {
+      border-color: ButtonText;
+    }
+
+    .bg-canvas,
+    .bg-surface,
+    .bg-elevated {
+      background-color: Canvas;
+      color: CanvasText;
+    }
+
+    .text-ink,
+    .text-ink-muted {
+      color: CanvasText;
+    }
+
+    .border-line {
+      border-color: CanvasText;
+    }
+  }
+}
+
+@layer utilities {
+  /* Tabular figures for every live numeric metric — zero horizontal jitter */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono-ui {
+    font-family: var(--font-mono);
+  }
+
+  /* Horizontal tab strips: hide the scrollbar but keep wheel/touch scrolling. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

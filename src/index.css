@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "./theme/tokens.css";
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-line: var(--border-subtle);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-muted);
+  --color-ok: var(--accent-ok);
+  --color-info: var(--accent-info);
+  --color-warn: var(--accent-warn);
+  --color-danger: var(--accent-danger);
+}

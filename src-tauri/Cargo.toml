@@ -1,0 +1,23 @@
+[package]
+name = "g0dshell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "G0Dshell — lightweight, agentless multi-server SSH & daily ops desktop workbench."
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+g0dshell-core = { path = "../crates/g0dshell-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+anyhow = "1"
+tempfile = "3"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

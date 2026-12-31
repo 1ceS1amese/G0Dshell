@@ -1,0 +1,10 @@
+[workspace]
+members = ["crates/g0dshell-core", "src-tauri"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+repository = "https://github.com/1ceS1amese/G0Dshell"
+homepage = "https://github.com/1ceS1amese/G0Dshell"
